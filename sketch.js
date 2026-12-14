@@ -8,11 +8,18 @@ const VISION = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18";
 const levels = [
   { name: "Easy", count: 8, wander: 0, rocks: [] },
   {
-    name: "Medium", count: 12, wander: 0,
-    rocks: [{ x: 315, y: 150, r: 38 }, { x: 425, y: 323, r: 39 }]
+    name: "Medium",
+    count: 12,
+    wander: 0,
+    rocks: [
+      { x: 315, y: 150, r: 38 },
+      { x: 425, y: 323, r: 39 }
+    ]
   },
   {
-    name: "Hard", count: 16, wander: 0.1,
+    name: "Hard",
+    count: 16,
+    wander: 0.1,
     rocks: [
       { x: 240, y: 145, r: 36 },
       { x: 345, y: 327, r: 43 },
@@ -39,14 +46,22 @@ let tiltTime = -Infinity;
 let tiltCenter, motionTimeout;
 
 function setup() {
+  document.body.style.margin = "0";
+  document.body.style.background = "#101823";
+  document.body.style.color = "#F2F6FA";
+
+  // Scale the display to the browser while keeping the game coordinates fixed.
   const app = createDiv()
-    .style("max-width", "720px")
+    .style("width", "calc(100% - 32px)")
+    .style("max-width", "max(360px, calc((100dvh - 160px) * 1.5652))")
     .style("margin", "16px auto")
     .style("font-family", "system-ui, sans-serif");
 
-  createElement("h2", "Shadow Sweep").parent(app);
+  createElement("h2", "Shadow Sweep").parent(app)
+    .style("margin", "0 0 6px");
+
   createP("Move the light behind the bats to push them into the cave.")
-    .parent(app);
+    .parent(app).style("margin", "0 0 10px");
 
   const stage = createDiv().parent(app).style("position", "relative");
   const canvas = createCanvas(W, H);
@@ -109,7 +124,7 @@ function setup() {
   levelMenu.changed(() => startLevel(Number(levelMenu.value())));
   addButton(controls, "Restart", () => startLevel(level));
 
-  message = createP("").parent(app);
+  message = createP("").parent(app).style("margin", "8px 0 0");
   message.attribute("role", "status");
 
   usePointer();
@@ -130,7 +145,6 @@ function startLevel(index) {
   bats = [];
 
   const settings = levels[level];
-
   while (bats.length < settings.count) {
     const x = random(55, 490);
     const y = random(55, H - 55);
@@ -162,7 +176,6 @@ function draw() {
   noFill();
   stroke("#354858");
   rect(BORDER, BORDER, W - 2 * BORDER, H - 2 * BORDER, 10);
-
   drawCave();
 
   for (const rock of levels[level].rocks) {
@@ -175,7 +188,6 @@ function draw() {
   }
 
   let collected = 0;
-
   for (const bat of bats) {
     if (!bat.home && !won) moveBat(bat, Boolean(aim));
     drawBat(bat, collected, Boolean(aim));
@@ -205,7 +217,6 @@ function drawCave() {
   push();
   translate(CAVE.x, CAVE.floor);
 
-  // Stepped rock silhouette with a flat base.
   fill("#3C474E");
   stroke("#8A979D");
   strokeWeight(2);
@@ -226,7 +237,6 @@ function drawCave() {
   vertex(82, 0);
   endShape(CLOSE);
 
-  // Diagonal pencil marks across the rock face.
   stroke("#647279");
   strokeWeight(1.5);
 
@@ -245,7 +255,6 @@ function drawCave() {
     line(x1, y1, x2, y2);
   }
 
-  // Rounded entrance with straight sides and a flat floor.
   const spring = CAVE.archY - CAVE.floor;
   fill("#080D13");
   stroke("#A7B4B9");
@@ -319,10 +328,8 @@ function moveBat(bat, lightOn) {
     bat.vy *= -0.45;
   }
 
-  // The collection area follows the shape of the opening.
   const openingX = bat.x - CAVE.x;
   const aboveArch = Math.min(0, bat.y - CAVE.archY);
-
   if (bat.y <= CAVE.floor - 5 &&
       Math.hypot(openingX, aboveArch) <= CAVE.radius - 5) {
     bat.home = true;
@@ -350,7 +357,6 @@ function drawBat(bat, caveIndex, lightOn) {
   if (bat.home) scale(0.65);
   noStroke();
 
-  // Bright enough to see even before the spotlight reaches it.
   const tipY = -4 + flap * 6;
   fill(bat.home ? "#A7D751" : lit ? "#E8F7A6" : "#A1B4C8");
   triangle(-3, -1, -17, tipY, -8, 6);
@@ -424,7 +430,6 @@ async function enableHand() {
     camera.muted = true;
     camera.srcObject = stream;
     await camera.play();
-
     if (session !== inputSession) return;
 
     if (!tracker) {
@@ -432,7 +437,6 @@ async function enableHand() {
       const { FilesetResolver, HandLandmarker } =
         await import(VISION + "/vision_bundle.mjs");
       const files = await FilesetResolver.forVisionTasks(VISION + "/wasm");
-
       if (session !== inputSession) return;
 
       const model = await HandLandmarker.createFromOptions(files, {
@@ -457,7 +461,6 @@ async function enableHand() {
     message.html("Move your index finger to move the light. Keep your hand in camera view.");
   } catch (error) {
     if (session !== inputSession) return;
-
     usePointer();
     message.html("Camera unavailable. Try opening the sketch in its own tab or use mouse / touch.");
     console.warn(error);
@@ -510,7 +513,6 @@ async function enableTilt() {
     if (!allowed) throw new Error();
   } catch (error) {
     if (session !== inputSession) return;
-
     message.html("Phone motion is unavailable here. Try opening the sketch in its own tab or use touch.");
     return;
   }
@@ -536,7 +538,6 @@ async function enableTilt() {
 
 function readOrientation(event) {
   if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
-
   orientationTime = performance.now();
   aimFromTilt(event.gamma, event.beta, "orientation");
 }
